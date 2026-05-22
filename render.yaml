@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hospital-mgmt
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false  # Set this manually in Render dashboard (your MySQL URL)

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+{% block page_title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="row"><div class="col-lg-7">
+  <div class="card p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Patient *</label>
+          <select name="patient_id" class="form-select" required>
+            <option value="">Select patient...</option>
+            {% for p in patients %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Doctor *</label>
+          <select name="doctor_id" class="form-select" required>
+            <option value="">Select doctor...</option>
+            {% for d in doctors %}
+            <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialization }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date & Time *</label>
+          <input type="datetime-local" name="appointment_date" class="form-control" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Reason for Visit</label>
+          <input type="text" name="reason" class="form-control" placeholder="Brief reason...">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Additional Notes</label>
+          <textarea name="notes" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Book Appointment</button>
+        <a href="{{ url_for('appointments.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{% if doctor %}Edit Doctor{% else %}Add Doctor{% endif %}{% endblock %}
+{% block page_title %}{% if doctor %}Edit Doctor{% else %}Add New Doctor{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row"><div class="col-lg-7">
+  <div class="card p-4">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name *</label>
+          <input type="text" name="first_name" class="form-control" required value="{{ doctor.first_name if doctor else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name *</label>
+          <input type="text" name="last_name" class="form-control" required value="{{ doctor.last_name if doctor else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Specialization *</label>
+          <input type="text" name="specialization" class="form-control" required value="{{ doctor.specialization if doctor else '' }}" placeholder="e.g. Cardiology, Neurology">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="tel" name="phone" class="form-control" value="{{ doctor.phone if doctor else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ doctor.email if doctor else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">License Number</label>
+          <input type="text" name="license_number" class="form-control" value="{{ doctor.license_number if doctor else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Available Days</label>
+          <input type="text" name="available_days" class="form-control" value="{{ doctor.available_days if doctor else '' }}" placeholder="e.g. Mon, Wed, Fri">
+        </div>
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">{% if doctor %}Update Doctor{% else %}Add Doctor{% endif %}</button>
+        <a href="{{ url_for('doctors.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

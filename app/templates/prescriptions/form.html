@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}New Prescription{% endblock %}
+{% block page_title %}New Prescription{% endblock %}
+
+{% block content %}
+<div class="row"><div class="col-lg-9">
+  <div class="card p-4">
+    <form method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label">Patient *</label>
+          <select name="patient_id" class="form-select" required>
+            <option value="">Select patient...</option>
+            {% for p in patients %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Doctor *</label>
+          <select name="doctor_id" class="form-select" required>
+            <option value="">Select doctor...</option>
+            {% for d in doctors %}
+            <option value="{{ d.id }}">{{ d.full_name }} — {{ d.specialization }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Diagnosis *</label>
+          <textarea name="diagnosis" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Additional notes or instructions..."></textarea>
+        </div>
+      </div>
+
+      <h6 class="fw-bold mb-3">Medicines</h6>
+      <div id="medicines-container">
+        <div class="medicine-row row g-2 mb-2 align-items-end">
+          <div class="col-md-3"><label class="form-label small">Medicine Name *</label><input type="text" name="medicine_name[]" class="form-control form-control-sm" required></div>
+          <div class="col-md-2"><label class="form-label small">Dosage</label><input type="text" name="dosage[]" class="form-control form-control-sm" placeholder="e.g. 500mg"></div>
+          <div class="col-md-2"><label class="form-label small">Frequency</label><input type="text" name="frequency[]" class="form-control form-control-sm" placeholder="e.g. 3x/day"></div>
+          <div class="col-md-2"><label class="form-label small">Duration</label><input type="text" name="duration[]" class="form-control form-control-sm" placeholder="e.g. 7 days"></div>
+          <div class="col-md-2"><label class="form-label small">Instructions</label><input type="text" name="instructions[]" class="form-control form-control-sm" placeholder="After food"></div>
+          <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger remove-row" style="display:none">✕</button></div>
+        </div>
+      </div>
+
+      <button type="button" id="add-medicine" class="btn btn-sm btn-outline-success mt-2">+ Add Medicine</button>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-success">Issue Prescription</button>
+        <a href="{{ url_for('prescriptions.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const container = document.getElementById('medicines-container');
+  const firstRow = container.querySelector('.medicine-row');
+
+  document.getElementById('add-medicine').addEventListener('click', () => {
+    const clone = firstRow.cloneNode(true);
+    clone.querySelectorAll('input').forEach(i => i.value = '');
+    clone.querySelector('.remove-row').style.display = 'block';
+    clone.querySelector('input[name="medicine_name[]"]').removeAttribute('required');
+    container.appendChild(clone);
+    updateRemoveButtons();
+  });
+
+  container.addEventListener('click', e => {
+    if (e.target.classList.contains('remove-row')) {
+      e.target.closest('.medicine-row').remove();
+      updateRemoveButtons();
+    }
+  });
+
+  function updateRemoveButtons() {
+    const rows = container.querySelectorAll('.medicine-row');
+    rows.forEach((row, i) => {
+      const btn = row.querySelector('.remove-row');
+      btn.style.display = rows.length > 1 ? 'block' : 'none';
+    });
+  }
+</script>
+{% endblock %}

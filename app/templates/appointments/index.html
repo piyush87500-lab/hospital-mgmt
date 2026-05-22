@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex gap-2">
+    {% for s in ['', 'scheduled', 'completed', 'cancelled', 'no_show'] %}
+    <a href="{{ url_for('appointments.index', status=s) }}" class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      {{ s.replace('_',' ').title() if s else 'All' }}
+    </a>
+    {% endfor %}
+  </div>
+  <a href="{{ url_for('appointments.new') }}" class="btn btn-primary">+ Book Appointment</a>
+</div>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for appt in appointments %}
+      <tr>
+        <td><a href="{{ url_for('patients.detail', id=appt.patient_id) }}" class="text-decoration-none">{{ appt.patient.full_name }}</a></td>
+        <td>{{ appt.doctor.full_name }}</td>
+        <td class="small">{{ appt.appointment_date.strftime('%d %b %Y, %H:%M') }}</td>
+        <td class="small text-muted">{{ appt.reason[:40] if appt.reason else '—' }}</td>
+        <td><span class="badge badge-{{ appt.status }}">{{ appt.status | replace('_',' ') | title }}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#statusModal{{ appt.id }}">Update</button>
+          <div class="modal fade" id="statusModal{{ appt.id }}" tabindex="-1">
+            <div class="modal-dialog modal-sm">
+              <div class="modal-content">
+                <form method="POST" action="{{ url_for('appointments.update_status', id=appt.id) }}">
+                  <div class="modal-header"><h6 class="modal-title">Update Status</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                  <div class="modal-body">
+                    <select name="status" class="form-select mb-2">
+                      {% for s in ['scheduled','completed','cancelled','no_show'] %}
+                      <option value="{{ s }}" {% if appt.status == s %}selected{% endif %}>{{ s.replace('_',' ') | title }}</option>
+                      {% endfor %}
+                    </select>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Notes...">{{ appt.notes or '' }}</textarea>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No appointments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
